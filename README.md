@@ -1,199 +1,166 @@
-# ✳ Gatherly — Event discovery & booking platform
+# Gatherly
 
-**Gatherly** is a polished full-stack portfolio project for discovering events, booking tickets and running events as an organizer. Built as a single Next.js app with API routes, Prisma and PostgreSQL. No paid infrastructure is required for a personal demo within free-tier limits.
+**An event discovery and booking platform for attendees and organizers.**
 
-> **Demo only:** Event prices and reservations are simulated. No actual tickets are sold and no payments are processed. Do not deploy this as a production ticketing service without a security, abuse-prevention and operational review.
+Gatherly brings event discovery, ticket reservations, and event management into one focused experience. Browse upcoming events, reserve your spot, and manage everything from ticket availability to attendee lists — with a dedicated workspace for organizers.
 
-## What is inside?
+**[Live Application](https://gatherly-xi-eight.vercel.app/)** · **[Source Code](https://github.com/HubertSleszynski/gatherly)**
 
-- Editorial responsive landing page and mobile layouts.
-- Discover page with server-side text search, category, city, price and sorting filters.
-- Event details with price, live ticket availability, dates and venue.
-- Register, sign in/out, signed HTTP-only cookie sessions and attendee/organizer roles.
-- One-click attendee and organizer demo accounts (seed first).
-- Reserve 1–6 tickets and see bookings in **My tickets**.
-- Cancel reservations before the event; seats are automatically returned.
-- Organizer dashboard with event overview, reserved tickets and booking totals.
-- Event creation, editing and draft deletion, draft/published statuses, cover image selection.
-- Organizer attendee list accessible directly from the dashboard, with reservation status and CSV export (owner-only, spreadsheet injection protected).
-- PostgreSQL transaction-safe ticket counter with conditional updates to prevent overselling.
-- Database migrations, sample seed data, Docker Compose and integration tests.
+> **Try it without signing up:** Open the [live application](https://gatherly-xi-eight.vercel.app/auth) and choose **Try attendee demo** to explore bookings, or **Try organizer demo** to explore the event management dashboard. Both accounts are prepopulated with sample data. The demo accounts are shared between visitors.
 
-## Tech stack
+## Features
 
-Next.js 15 App Router · React 19 · TypeScript · Prisma 6 · PostgreSQL 16 · Zod · bcryptjs · jose · Lucide icons · CSS · Docker · Vercel · Neon.
+- **Event discovery** — explore upcoming events, search by keywords, filter by category, city, and ticket price, and sort results by date, creation time, or price.
+- **Event details** — view descriptions, venues, schedules, ticket prices, and remaining availability.
+- **Ticket reservations** — reserve 1–6 places in a single booking, review reservations in **My Tickets**, and cancel before an event starts.
+- **Concurrency-safe booking** — update available seats atomically inside a PostgreSQL transaction to prevent overselling when multiple people book simultaneously.
+- **Organizer dashboard** — create and manage events, track reservations, monitor ticket availability, and view booking statistics.
+- **Event publishing** — create drafts, edit event details, publish events, and manage capacity and ticket prices.
+- **Attendee management** — view reservations for your events and export attendee data as CSV, with access restricted to the event owner.
+- **Authentication and roles** — create an account, sign in, and use attendee or organizer permissions with signed sessions stored in HttpOnly cookies.
+- **One-click demos** — explore attendee and organizer views without registration, using seeded sample data.
 
-A **single Vercel project** hosts both the UI and `/api` routes. Neon hosts PostgreSQL. No extra Express server or paid hosting required.
+## Tech Stack
 
-## Requirements
+| Area | Technologies |
+| --- | --- |
+| Frontend | Next.js 15 (App Router), React 19, TypeScript, CSS, Lucide icons |
+| Backend | Next.js Route Handlers, Node.js, TypeScript, Zod |
+| Database | PostgreSQL 16, Prisma ORM 6 |
+| Authentication | bcrypt password hashing, signed JWT sessions, HttpOnly cookies |
+| Deployment | Vercel (application and API), Neon (PostgreSQL) |
+| Development & Testing | npm, Docker Compose, Node.js test runner, TypeScript |
 
-- Node.js **22 LTS** (recommended) and npm.
-- Docker Desktop for local PostgreSQL, **or** a Neon PostgreSQL connection string.
-- Git Bash on Windows for the commands below.
+## Architecture
 
-## Local installation — Git Bash / Windows
+```text
+Browser
+   |
+   v
+Next.js App Router (Vercel)
+   |-- React UI and server-rendered pages
+   |
+   `-- /api/* Route Handlers
+           |
+           v
+       Business logic + Zod validation
+           |
+           v
+       Prisma ORM
+           |
+           v
+       Neon PostgreSQL
+```
 
-1. Extract the ZIP to a new folder (e.g. `C:/dev/gatherly`) and open Git Bash in that folder.
-2. Create your local environment file:
+Gatherly is deployed as **one Next.js application**. Pages and API routes run within the same Vercel project, while Neon hosts the PostgreSQL database. The API enforces authentication, authorization, event ownership, and ticket availability. Reservations and cancellations use database transactions to keep booking records and seat counts consistent.
+
+## Getting Started
+
+### Requirements
+
+- Node.js 22 or later and npm
+- Docker Desktop or Docker Engine with Docker Compose (for local PostgreSQL)
+
+### Local setup
+
+1. Clone the repository and install dependencies:
+
+   ```bash
+   git clone https://github.com/HubertSleszynski/gatherly.git
+   cd gatherly
+   npm ci
+   ```
+
+2. Create the local environment file:
 
    ```bash
    cp .env.example .env
    ```
 
-3. Generate a secure secret, copy the printed value, then **replace** the placeholder value of `AUTH_SECRET` in `.env`:
+   Generate a random secret and set it as `AUTH_SECRET` inside `.env`:
 
    ```bash
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    ```
 
-4. Start the local PostgreSQL database (ensure Docker Desktop is running):
+3. Start PostgreSQL and prepare the database:
 
    ```bash
    docker compose up -d
+   npm run db:deploy
+   npm run db:seed
    ```
 
-5. Install dependencies, apply initial database migration, insert demo content and start Next.js:
+4. Start the development server:
 
    ```bash
-   npm.cmd install
-   npm.cmd run db:deploy
-   npm.cmd run db:seed
-   npm.cmd run dev
+   npm run dev
    ```
 
-6. Open **http://localhost:3000**.
+Open **http://localhost:3000** to explore the application.
 
-**To avoid a clash with ProjectFlow**, Gatherly uses **host port 5434** (container port 5432). If 5434 is occupied too, change the `5434:5432` mapping in `docker-compose.yml` and update `.env`.
-
-**If you do not want Docker:** set `DATABASE_URL` and `DIRECT_URL` in `.env` using a newly created Neon database (see deployment section). Then skip `docker compose up -d`.
+> **Windows / Git Bash:** If `npm` does not resolve correctly, use `npm.cmd` (for example, `npm.cmd run dev`). The Docker database is exposed on port **5434** to avoid conflict with other local projects. Never commit `.env`, `.env.neon`, or database credentials.
 
 ### Demo accounts
 
-Seed creates two users, selectable with **Try attendee demo** / **Try organizer demo** buttons on the login page. No password needs to be shared.
+The seed command creates two accounts accessible through buttons on the sign-in page:
 
-- Attendee: `demo.attendee@gatherly.dev` — prepopulated sample bookings.
-- Organizer: `demo.organizer@gatherly.dev` — 12 published sample events.
+| Account | Sign-in option | What you can explore |
+| --- | --- | --- |
+| Attendee | **Try attendee demo** | Event reservations and My Tickets |
+| Organizer | **Try organizer demo** | Event dashboard, statistics, and attendee lists |
 
-The organizer demo is intentionally constrained: seeded events cannot be edited, and demo users can create/edit a maximum of eight **draft** events. These drafts are shared across visitors. Register your own account and choose **Become an organizer** to create and publish your own events.
+The organizer demo includes 12 sample events. For safety, these seeded events cannot be edited from the shared demo account; demo visitors can create and edit a limited number of shared **drafts**. To create and publish your own events, register a separate account and activate the organizer role.
 
-**Important:** The demo endpoints are intentionally public. Do not store sensitive information in seeded demo accounts.
-
-## Useful commands
-
-```bash
-npm.cmd run dev            # local development
-npm.cmd run typecheck      # TypeScript check (after install)
-npm.cmd run build          # Prisma Client generation + Next.js production build
-npm.cmd run start          # production-mode server
-npm.cmd run db:deploy      # apply already committed migrations
-npm.cmd run db:migrate     # create new migrations when schema changes
-npm.cmd run db:seed        # idempotent sample seed
-npm.cmd run db:studio      # browser DB viewer
-npm.cmd test               # fast pure-unit tests
-```
-
-### Concurrency integration test
-
-A dedicated test (`tests/booking.db.test.ts`) launches **two concurrent requests for the final ticket**, expects one success and one failure, and checks that concurrent cancellations restore the ticket only once. It is **skipped** unless an isolated `TEST_DATABASE_URL` database name contains `test`.
-
-Create a separate empty database called `gatherly_test`, apply migrations to it first, and run:
+## Testing
 
 ```bash
-TEST_DATABASE_URL="postgresql://gatherly:gatherly@localhost:5434/gatherly_test?schema=public" npm.cmd run test:db
+npm run typecheck
+npm test
+npm run build
 ```
 
-For migrations against this isolated test database, temporarily point `DATABASE_URL` / `DIRECT_URL` at that database, run `npm.cmd run db:deploy`, then restore the normal values. **Never point the concurrency test at a production database.**
+The default test suite covers formatting and date utilities. A separate PostgreSQL integration test (`tests/booking.db.test.ts`) checks concurrent attempts to reserve the last seat and ensures that cancelling a reservation returns its seats only once. It requires an **isolated test database** and is not included in the default `npm test` command. Never run this integration test against the live Neon database.
 
-## Free deployment — GitHub + Vercel + Neon
-
-**Polska instrukcja krok po kroku (rekomendowana): [`DEPLOY-PL.md`](DEPLOY-PL.md).** Korzysta z oddzielnego `.env.neon`, więc nie nadpisuje lokalnych danych Dockera. Wykonaj `npm.cmd run db:deploy:neon` oraz `npm.cmd run db:seed:neon`, zanim uruchomisz projekt na Vercelu.
-
-This follows the same concept as ProjectFlow, but **only one Vercel deployment** is required.
-
-### 1. Neon
-
-1. Create a free Neon account and a **new project/database for Gatherly**.
-2. Open **Connection Details** and copy the **pooled** connection string for runtime. In Neon it normally includes `-pooler` in its hostname. Set this as `DATABASE_URL`.
-3. Copy the **direct/non-pooled** connection string for migrations. Set this as `DIRECT_URL`.
-4. Keep the `?sslmode=require` options Neon supplies. Never commit these URLs.
-
-From your local PC, temporarily update `.env` to your Neon strings, then run:
-
-```bash
-npm.cmd run db:deploy
-npm.cmd run db:seed
-```
-
-> Seeding via `npm run db:seed` is deliberately a **manual operation**, never a Vercel build step; it creates demo accounts and events.
-
-### 2. GitHub
-
-Create a new, **empty** repository named `gatherly`, then:
-
-```bash
-git init
-git add .
-git commit -m "feat: build Gatherly event platform"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/gatherly.git
-git push -u origin main
-```
-
-`.env` and other secrets are ignored by Git. Replace `YOUR_USERNAME`.
-
-### 3. Vercel
-
-1. **Add New Project** → Import your GitHub `gatherly` repo.
-2. Framework: **Next.js**. Root directory: repository root.
-3. Build command: `npm run build` (the default install step runs `postinstall` → `prisma generate`).
-4. Add environment variables in Vercel Project Settings → Environment Variables:
-
-   | Variable | Value |
-   |---|---|
-   | `DATABASE_URL` | Neon **pooled** URL |
-   | `DIRECT_URL` | Neon **direct** URL |
-   | `AUTH_SECRET` | New randomly generated secret, 32+ characters |
-
-5. Deploy and open your generated `*.vercel.app` URL.
-6. Verify `/api/health` returns `{ "status": "ok", "database": "connected" }`, then try the attendee and organizer demo buttons.
-
-**Do not run migrations from every Vercel build.** Apply migrations once from your local machine or a separate controlled CI job before deploying schema-dependent application changes.
-
-Vercel **Hobby** is intended for personal/non-commercial use and has usage limits. Neon **Free** also has storage/compute and throughput limits. A personal portfolio demo should normally fit, but check the current official plan conditions before publishing.
-
-Documentation: [Neon + Prisma](https://neon.com/docs/guides/prisma) · [Next.js Route Handlers](https://nextjs.org/docs/app/building-your-application/routing/route-handlers) · [Vercel Hobby](https://vercel.com/docs/plans/hobby).
-
-## Structure
+## Project Structure
 
 ```text
-app/
-  api/auth/             # register, login, logout, one-click demos
-  api/bookings/         # reserve tickets and cancel
-  api/organizer/        # organizer activation, create/edit events
-  auth/                 # login / register
-  bookings/             # My tickets
-  events/               # discovery + detail page
-  organizer/            # dashboard + event editor
-  how-it-works/         # product explanation
-components/             # UI, cards, booking, auth and organizer forms
-lib/                    # Prisma singleton, session, booking logic, validation
-prisma/
-  migrations/           # versioned SQL migration
-  schema.prisma
-  seed.ts               # 12 demo events, 2 demo accounts
- tests/                 # formatting + optional DB race test
+app/                    Next.js pages, layouts, and API routes
+app/api/                Authentication, bookings, organizer actions, health check
+app/events/             Event discovery and event details
+app/bookings/           Attendee reservations
+app/organizer/          Organizer dashboard, event editor, attendee lists
+components/             Shared UI and interactive forms
+lib/                    Authentication, booking logic, validation, Prisma client
+prisma/                 Database schema, migrations, and demo seed
+tests/                  Unit and optional database integration tests
+docker-compose.yml      Local PostgreSQL service
 ```
 
-## Security and scope notes
+## Deployment
 
-- Auth uses password hashing (bcrypt), signed JWT in HTTP-only secure cookies, SameSite=Lax and server-side role/ownership verification. API writes check request Origin.
-- Organizer event capacity cannot be lowered beneath existing reservations. Published events must begin in the future.
-- The seat counter is changed **atomically** via a conditional SQL update inside a transaction with booking creation; cancellation is also transactional and one-time.
-- Booking payment totals are snapshotted at booking time. Changing the event price does not alter old reservations.
-- A real paid event platform still needs email verification, reset/recovery flows, audit logs, durable rate limiting, moderation, proper payment provider integration, payment webhooks, refund policy, and operational monitoring.
-- Photos are remotely loaded from Unsplash; if a client blocks external images, colorful fallback backgrounds remain.
-- Fonts are requested from Google Fonts with system font fallbacks. Hosting is not required to preview the source code, but a running database is needed to render application pages.
+The live application is deployed using a **single Vercel project** connected to this GitHub repository, with **PostgreSQL hosted on Neon**.
 
-## License / purpose
+| Service | Configuration |
+| --- | --- |
+| Next.js application | Vercel, repository root (`./`) |
+| Database | Neon PostgreSQL |
+| `DATABASE_URL` | Neon pooled PostgreSQL connection string |
+| `DIRECT_URL` | Neon direct PostgreSQL connection string, used for migrations |
+| `AUTH_SECRET` | Random secret of at least 32 characters |
 
-An independent educational portfolio project. **Not affiliated with Shopify, Vercel, Neon or any ticketing company.** Example event names, people and venues are illustrative. External photos remain subject to their respective providers' licenses.
+Database migrations and demo seeding are applied **separately**, before deploying application changes that depend on them. They are not run automatically during every Vercel build. Environment variables are stored in the hosting dashboard, never in the repository.
+
+A successful database health check is available at **[/api/health](https://gatherly-xi-eight.vercel.app/api/health)**.
+
+## Notes
+
+Gatherly is a **portfolio demonstration**, not a real-world ticketing business. Event listings are fictional, prices and booking totals are simulated, and **no real payments or tickets are issued**. Demo accounts are shared and should never contain sensitive information. The application is not intended for collecting real customer data without additional security and operational safeguards.
+
+The booking system demonstrates atomic database updates and transactions, but a commercial release would also require features such as payment processing, email verification, password recovery, durable rate limiting, monitoring, and further security testing.
+
+## Author
+
+**Hubert Śleszyński** — Full Stack Developer
+
+[Portfolio](https://hrs-dev.netlify.app/) · [LinkedIn](https://www.linkedin.com/in/hubertsleszynski/) · [GitHub](https://github.com/HubertSleszynski)
