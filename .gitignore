@@ -1,0 +1,14 @@
+node_modules
+.next
+.env
+.env.local
+.env.*.local
+!.env.example
+*.log
+.DS_Store
+*.tsbuildinfo
+coverage
+.vercel
+
+# Private Neon credentials for one-time migrations/seed. Never commit.
+.env.neon

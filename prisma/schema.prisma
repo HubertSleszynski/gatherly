@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ATTENDEE
+  ORGANIZER
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum BookingStatus {
+  ACTIVE
+  CANCELLED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(ATTENDEE)
+  isDemo       Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  events       Event[]
+  bookings     Booking[]
+}
+
+model Event {
+  id             String      @id @default(cuid())
+  slug           String      @unique
+  title          String
+  description    String      @db.Text
+  category       String
+  city           String
+  venue          String
+  address        String
+  startsAt       DateTime
+  endsAt         DateTime
+  capacity       Int
+  availableSeats Int
+  priceCents     Int          @default(0)
+  imageKey       String       @default("music")
+  status         EventStatus  @default(DRAFT)
+  organizerId    String
+  organizer      User         @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+  bookings       Booking[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([status, startsAt])
+  @@index([category, city])
+  @@index([organizerId, startsAt])
+}
+
+model Booking {
+  id          String        @id @default(cuid())
+  userId      String
+  eventId     String
+  quantity    Int
+  totalCents  Int
+  status      BookingStatus @default(ACTIVE)
+  createdAt   DateTime      @default(now())
+  cancelledAt DateTime?
+  user        User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  event       Event         @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@index([eventId, status])
+}
