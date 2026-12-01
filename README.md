@@ -8,6 +8,49 @@ Gatherly brings event discovery, ticket reservations, and event management into 
 
 > **Try it without signing up:** Open the [live application](https://gatherly-xi-eight.vercel.app/auth) and choose **Try attendee demo** to explore bookings, or **Try organizer demo** to explore the event management dashboard. Both accounts are prepopulated with sample data. The demo accounts are shared between visitors.
 
+
+## Screenshots
+
+A look at Gatherly's event discovery, ticket booking, and organizer tools. The screenshots use demo data; you can try the features yourself in the [live application](https://gatherly-xi-eight.vercel.app/). Click any image to open the full-page screenshot.
+
+### Home page
+
+Discover featured experiences, explore event categories, and find inspiration for your next outing.
+
+[![Gatherly home page with hero section and featured experiences](docs/screenshots/home.webp)](docs/screenshots/full/home.webp)
+
+### Explore events
+
+Search upcoming events and filter by category, city, or ticket price.
+
+[![Gatherly event discovery page with search filters and upcoming event cards](docs/screenshots/explore.webp)](docs/screenshots/full/explore.webp)
+
+### Event details and booking
+
+Review a venue, date, ticket price, and availability before making a reservation.
+
+[![Gatherly event details page showing a technology summit and ticket booking panel](docs/screenshots/event-details.webp)](docs/screenshots/full/event-details.webp)
+
+### My tickets
+
+Keep reservations in one place, view booking status, and cancel a reservation before the event starts.
+
+[![Gatherly My Tickets page with a confirmed event reservation](docs/screenshots/my-tickets.webp)](docs/screenshots/full/my-tickets.webp)
+
+### Organizer dashboard
+
+Monitor bookings and ticket availability, edit your events, and open attendee lists.
+
+[![Gatherly organizer dashboard with event statistics and management actions](docs/screenshots/organizer-dashboard.webp)](docs/screenshots/full/organizer-dashboard.webp)
+
+### Create an event
+
+Set event details, location, capacity, ticket price, and publication status from one editor.
+
+[![Gatherly organizer form for creating an event](docs/screenshots/create-event.webp)](docs/screenshots/full/create-event.webp)
+
+See also a [full-page example of a published custom event](docs/screenshots/full/published-event.webp).
+
 ## Features
 
 - **Event discovery** — explore upcoming events, search by keywords, filter by category, city, and ticket price, and sort results by date, creation time, or price.
